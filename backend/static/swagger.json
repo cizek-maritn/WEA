@@ -1,0 +1,1592 @@
+{
+  "openapi": "3.0.0",
+  "info": {
+    "version": "1.0.0",
+    "title": "Book Catalogue API",
+    "description": "API documentation with Swagger UI"
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer",
+        "bearerFormat": "JWT"
+      }
+    }
+  },
+  "host": "localhost:8008",
+  "basePath": "/",
+  "schemes": ["http"],
+  "paths": {
+    "/getData": {
+      "post": {
+        "summary": "Vrací všechny informace o knížce.",
+        "description": "Vrací všechny všechny informace o knížce. Knížku získá pomocí zadaného ISBN13. Při předání JWT přidá do výsledku položku this_user_rating",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  }
+                },
+                "required": ["isbn13"]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Detail knihy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string",
+                      "example": "671012df76369ee65be5a7b8"
+                    },
+                    "authors": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "author": {
+                            "type": "string",
+                            "example": "John Doe"
+                          }
+                        }
+                      }
+                    },
+                    "average_rating": {
+                      "type": "number",
+                      "format": "float",
+                      "example": 4.1
+                    },
+                    "categories": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "category": {
+                            "type": "string",
+                            "example": "History"
+                          }
+                        }
+                      }
+                    },
+                    "comments": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "username": {
+                            "type": "string",
+                            "example": "JohnDoe123"
+                          },
+                          "datetime": {
+                            "type": "string",
+                            "example": "2024-11-08 13:16:05.486452"
+                          },
+                          "comment": {
+                            "type": "string",
+                            "example": "This book is amazing!"
+                          }
+                        }
+                      }
+                    },
+                    "description": {
+                      "type": "string",
+                      "example": "An example description of the book."
+                    },
+                    "isbn10": {
+                      "type": "string",
+                      "example": "1859843824"
+                    },
+                    "isbn13": {
+                      "type": "string",
+                      "example": "9781859843826"
+                    },
+                    "num_pages": {
+                      "type": "integer",
+                      "example": 251
+                    },
+                    "published_year": {
+                      "type": "integer",
+                      "example": 2004
+                    },
+                    "ratings_count": {
+                      "type": "integer",
+                      "example": 4591
+                    },
+                    "subtitle": {
+                      "type": "string",
+                      "example": "Book Subtitle"
+                    },
+                    "thumbnail": {
+                      "type": "string",
+                      "example": "http://books.google.com/books/content?id=RQsHCBwizFcC&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Book Title"
+                    },
+                    "this_user_rating": {
+                      "type": "integer",
+                      "example": 4
+                    },
+                    "total_average_rating": {
+                      "type": "number",
+                      "format": "float",
+                      "example": 3.9
+                    },
+                    "price": {
+                      "type": "number",
+                      "format": "float",
+                      "example": 128.19
+                    },
+                    "total_ratings_count": {
+                      "type": "integer",
+                      "example": 5099
+                    },
+                    "user_avg": {
+                      "type": "number",
+                      "format": "float",
+                      "example": 4.2
+                    },
+                    "user_count": {
+                      "type": "integer",
+                      "example": 341
+                    },
+                    "user_ratings": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "1": {
+                            "type": "integer",
+                            "example": 12
+                          },
+                          "2": {
+                            "type": "integer",
+                            "example": 24
+                          },
+                          "3": {
+                            "type": "integer",
+                            "example": 13
+                          },
+                          "4": {
+                            "type": "integer",
+                            "example": 47
+                          },
+                          "5": {
+                            "type": "integer",
+                            "example": 8
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Detail knihy nebylo možné získat. Kniha je buď neaktivní nebo neexistuje",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Nepodařilo se získat detail knihy."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getAuthors": {
+      "get": {
+        "summary": "Vrátí všechny autory v databázi.",
+        "description": "Vrátí všechny unikátní autory a zbaví se nekompletních dat.",
+        "responses": {
+          "200": {
+            "description": "List unikátních autorů.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "example": "John Doe"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getCategories": {
+      "get": {
+        "summary": "Vrátí všechny kategorie v databázi.",
+        "description": "Vrátí všechny unikátní kategorie knížek v databázi.",
+        "responses": {
+          "200": {
+            "description": "List unikátních kategorií.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "example": "Drama"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/filterData": {
+      "get": {
+        "summary": "Vrátí knížky podle filtrovacích požadavků.",
+        "description": "Vrátí všechny knížky, která splní požadovaná kritéria. Vrací ISBN10, ISBN13, název knihy, její autory a odkaz na obal. Pokud je favorites: True, vyžaduje JWT a vrací z oblíbených knížek uživatele.",
+        "security": [
+          {},
+          {
+            "bearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "favorites",
+            "in": "query",
+            "type": "string",
+            "description": "toggle pro oblíbené knížky uživatele, potřebuje JWT"
+          },
+          {
+            "name": "isbn10",
+            "in": "query",
+            "type": "string",
+            "description": "ISBN10 kód knihy, nemusí být celý"
+          },
+          {
+            "name": "isbn13",
+            "in": "query",
+            "type": "string",
+            "description": "ISBN13 kód knihy, nemusí být celý"
+          },
+          {
+            "name": "title",
+            "in": "query",
+            "type": "string",
+            "description": "název knížky"
+          },
+          {
+            "name": "minRating",
+            "in": "query",
+            "type": "number",
+            "format": "float",
+            "description": "minimální hodnocení"
+          },
+          {
+            "name": "minPages",
+            "in": "query",
+            "type": "integer",
+            "description": "minimální počet stran"
+          },
+          {
+            "name": "minYear",
+            "in": "query",
+            "type": "integer",
+            "description": "minimální rok vydání"
+          },
+          {
+            "name": "categories",
+            "in": "query",
+            "type": "string",
+            "description": "kategorie oddělené čárkou (např. 'Drama,History')"
+          },
+          {
+            "name": "authors",
+            "in": "query",
+            "type": "string",
+            "description": "autoři oddělení čárkou (např. 'John Doe,Jane Doe')"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List filtrovaných knížek",
+            "schema": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "authors": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "author": {
+                          "type": "string",
+                          "example": "John Doe"
+                        }
+                      } 
+                    }
+                  },
+                  "isbn10": {
+                    "type": "string",
+                    "example": "1859843824"
+                  },
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781859843826"
+                  },
+                  "title": {
+                    "type": "string",
+                    "example": "Book Title"
+                  },
+                  "thumbnail": {
+                    "type": "string",
+                    "example": "URL to book cover"
+                  },
+                  "price": {
+                    "type": "number",
+                    "format": "float",
+                    "example": 128.19
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/data": {
+      "post": {
+        "summary": "Příjem dat z centrální databáze.",
+        "description": "Přijímá data z centrální databáze ve formátu specifikovaném na wea.nti.tul.cz:1337/swagger.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "authors": {
+                      "type": "string",
+                      "example": "John Doe"
+                    },
+                    "average_rating": {
+                      "type": "number",
+                      "format": "float",
+                      "example": 4.1
+                    },
+                    "categories": {
+                      "type": "string",
+                      "example": "History"
+                    },
+                    "description": {
+                      "type": "string",
+                      "example": "An example description of the book."
+                    },
+                    "isbn10": {
+                      "type": "string",
+                      "example": "1859843824"
+                    },
+                    "isbn13": {
+                      "type": "string",
+                      "example": "9781859843826"
+                    },
+                    "num_pages": {
+                      "type": "integer",
+                      "example": 251
+                    },
+                    "published_year": {
+                      "type": "integer",
+                      "example": 2004
+                    },
+                    "ratings_count": {
+                      "type": "integer",
+                      "example": 4591
+                    },
+                    "subtitle": {
+                      "type": "string",
+                      "example": "Book Subtitle"
+                    },
+                    "thumbnail": {
+                      "type": "string",
+                      "example": "http://books.google.com/books/content?id=RQsHCBwizFcC&printsec=frontcover&img=1&zoom=1&edge=curl&source=gbs_api"
+                    },
+                    "title": {
+                      "type": "string",
+                      "example": "Book Title"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Knížky byly zpracovány.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data byla zpracována"
+                    },
+                    "books_added": {
+                      "type": "integer",
+                      "example": 25
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/register": {
+      "post": {
+        "summary": "Registruje uživatele.",
+        "description": "Zaregistruje uživatele pokud je zadáno uživatelské jméno a email, které se v databázi nenachází. Kromě username, password a email je možné ukládat empty string (uživatel hodnotu nezadal).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "username": {
+                    "type": "string",
+                    "example": "johndoe"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "password123"
+                  },
+                  "email": {
+                    "type": "string",
+                    "example": "johndoe@example.com"
+                  },
+                  "pStreet": {
+                    "type": "string",
+                    "example": "Komenského 9"
+                  },
+                  "pCity": {
+                    "type": "string",
+                    "example": "Liberec"
+                  },
+                  "pPSC": {
+                    "type": "string",
+                    "example": "42139"
+                  },
+                  "fStreet": {
+                    "type": "string",
+                    "example": "Komenského 8"
+                  },
+                  "fCity": {
+                    "type": "string",
+                    "example": "Praha"
+                  },
+                  "fPSC": {
+                    "type": "string",
+                    "example": "10000"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "+420 123456789"
+                  },
+                  "company": {
+                    "type": "string",
+                    "example": "Novák a Syn"
+                  },
+                  "ic": {
+                    "type": "string",
+                    "example": "1234567890"
+                  },
+                  "dic": {
+                    "type": "string",
+                    "example": "1234567890"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "example": "muž"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "example": "1.1.1968"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "example": "Google reklama"
+                  },
+                  "gdpr": {
+                    "type": "string",
+                    "example": "True"
+                  },
+                  "favGenres": {
+                    "type": "string",
+                    "example": "Drama;Science Fiction"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Uživatel byl zaregistrován.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Nový uživatel byl zaregistrován."
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Uživatele se nepodařilo zaregistrovat.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Uživatel s těmito údaji již existuje."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/login": {
+      "post": {
+        "summary": "Přihlásí uživatele.",
+        "description": "Přihlásí uživatele pokud je zadán správný email a heslo.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "johndoe@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "password123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string",
+                      "example": "<JSON web token>"
+                    },
+                    "refreshToken": {
+                      "type": "string",
+                      "example": "<JSON web token>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Uživatele se nepodařilo přihlásit, protože zadal špatné údaje, nebo účet neexistuje.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Špatné přihlašovací údaje."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/refresh": {
+      "post": {
+        "summary": "Obnoví JWT.",
+        "description": "Obnoví a vrátí JWT pokud je validní refresh token.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "accessToken": {
+                      "type": "string",
+                      "example": "<JSON web token>"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "JWT nebyl prodloužen (špatný či prošlý refresh token).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Špatný JWT refresh token."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/postComment": {
+      "post": {
+        "summary": "Přidá komentář.",
+        "description": "Přidá komentář ke knížce specifikované pomocí ISBN13",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  },
+                  "datetime": {
+                    "type": "string",
+                    "example": "2024-10-31 12:17:23.005399"
+                  },
+                  "comment": {
+                    "type": "string",
+                    "example": "This book is amazing!"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Komentář byl přidán.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Komentář byl přidán"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Komentář se nepodařilo přidat z důvodu špatného předání ISBN13.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla nalezena."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/profile": {
+      "get": {
+        "summary": "Vrátí data o uživateli.",
+        "description": "Vrátí data o uživateli bez hesla. Přijímá JWT.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Informace o uživateli.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "username": {
+                      "type": "string",
+                      "example": "JohnDoe123"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "johndoe@example.com"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nepovolený přístup, chybý JWT nebo je špatný.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Špatný JWT."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/addFav": {
+      "post": {
+        "summary": "Přidá uživateli oblíbenou knížku.",
+        "description": "Přidá k uživateli předanému pomocí JWT oblíbenou knížku pomocí ISBN13",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Knížka byla přidána k oblíbeným.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka přidána."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Knížku se nepodařilo přidat k oblíbeným (špatné ISBN13).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla nalezena."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Knížku se nepodařilo přidat k oblíbeným (již je oblíbená).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla přidána k oblíbeným."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/removeFav": {
+      "post": {
+        "summary": "Odebere uživateli oblíbenou knížku.",
+        "description": "odebere od uživatele předanému pomocí JWT oblíbenou knížku pomocí ISBN13",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Knížka byla odebrána z oblíbených.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka odebrána."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Knížku se nepodařilo odebrat z oblíbených (špatné ISBN13).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla nalezena."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/addRating": {
+      "post": {
+        "summary": "Přidá hodnocení knížky.",
+        "description": "Knížcé, dané pomocí ISBN13, přidá hodnocení a přepočítá její průměrné hodnocení.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "example": 4
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Knížka byla ohodnocena uživatelem.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka ohodnocena."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Knížku se nepodařilo ohodnotit (špatné ISBN13).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla nalezena."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Knížku se nepodařilo ohodnotit (uživatel ji již ohodnotil).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka je již hodnocená."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/updateRating": {
+      "post": {
+        "summary": "Upraví hodnocení knížky.",
+        "description": "Knížcé, dané pomocí ISBN13, upraví hodnocení a přepočítá její průměrné hodnocení.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  },
+                  "rating": {
+                    "type": "integer",
+                    "example": 4
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Hodnocení knížky bylo upraveno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Hodnocení upraveno."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hodnocení se nepodařilo upravit (špatné ISBN13 nebo stejné hodnocení jako je v databázi).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla nalezena."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hodnocení se nepodařilo upravit (uživatel ji dříve neohodnotil).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka není uživatelem hodnocená."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/deleteRating": {
+      "post": {
+        "summary": "Odebere hodnocení knížky.",
+        "description": "Knížcé, dané pomocí ISBN13, odebere hodnocení a přepočítá průměrná hodnocení.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "isbn13": {
+                    "type": "string",
+                    "example": "9781556434242"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Hodnocení uživatele bylo odebráno.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Hodnocení odebráno."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Hodnocení se nepodařilo odebrat (špatné ISBN13).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka nebyla nalezena."
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Hodnocení se nepodařilo odebrat (uživatel ji dříve neohodnotil).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Knížka je již hodnocená."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/changeData": {
+      "post": {
+        "summary": "Upraví data uživatele.",
+        "description": "Nastaví data uživatele na předané hodnoty. Kromě username, password, email, favorites (oblíbené knížky) a ratings je možné všechna data změnit.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pStreet": {
+                    "type": "string",
+                    "example": "Zahradní 9"
+                  },
+                  "pCity": {
+                    "type": "string",
+                    "example": "Pardubice"
+                  },
+                  "pPSC": {
+                    "type": "string",
+                    "example": "35678"
+                  },
+                  "fStreet": {
+                    "type": "string",
+                    "example": "Zahradní 8"
+                  },
+                  "fCity": {
+                    "type": "string",
+                    "example": "Ostrava"
+                  },
+                  "fPSC": {
+                    "type": "string",
+                    "example": "99999"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "+420 987654321"
+                  },
+                  "company": {
+                    "type": "string",
+                    "example": "Kovář a Syn"
+                  },
+                  "ic": {
+                    "type": "string",
+                    "example": "0987654321"
+                  },
+                  "dic": {
+                    "type": "string",
+                    "example": "0987654321"
+                  },
+                  "gender": {
+                    "type": "string",
+                    "example": "žena"
+                  },
+                  "birthDate": {
+                    "type": "string",
+                    "example": "2.2.2000"
+                  },
+                  "ref": {
+                    "type": "string",
+                    "example": "billboard"
+                  },
+                  "gdpr": {
+                    "type": "string",
+                    "example": "False"
+                  },
+                  "favGenres": {
+                    "type": "string",
+                    "example": "Biography;Technology;Sports"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data byla změněna.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data byla změněna."
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Data nemohla být změněna.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Data nebylo možné změnit."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/addOrder": {
+      "post": {
+        "summary": "Uloží objednávku.",
+        "description": "Uloží objednávku uživatele. Požaduje JWT. Pokud uživatel nemá u svého účtu vyplněnou kompletní osobní či fakturační adresu tak vyplní a uloží tyto adresy k jeho účtu.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pStreet": {
+                    "type": "string",
+                    "example": "Zahradní 9"
+                  },
+                  "pCity": {
+                    "type": "string",
+                    "example": "Pardubice"
+                  },
+                  "pPSC": {
+                    "type": "string",
+                    "example": "35678"
+                  },
+                  "fStreet": {
+                    "type": "string",
+                    "example": "Zahradní 8"
+                  },
+                  "fCity": {
+                    "type": "string",
+                    "example": "Ostrava"
+                  },
+                  "fPSC": {
+                    "type": "string",
+                    "example": "99999"
+                  },
+                  "phone": {
+                    "type": "string",
+                    "example": "+420 987654321"
+                  },
+                  "company": {
+                    "type": "string",
+                    "example": "Kovář a Syn"
+                  },
+                  "ic": {
+                    "type": "string",
+                    "example": "0987654321"
+                  },
+                  "dic": {
+                    "type": "string",
+                    "example": "0987654321"
+                  },
+                  "payMethod": {
+                    "type": "string",
+                    "example": "dobírka"
+                  },
+                  "totalPrice": {
+                    "type": "string",
+                    "example": "684,52"
+                  },
+                  "gdpr": {
+                    "type": "string",
+                    "example": "False"
+                  },
+                  "isbns": {
+                    "type": "string",
+                    "example": "9781859843826;9781556434242"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data byla uložena.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "_id": {
+                      "type": "string",
+                      "example": "<MongoDB _id záznamu o objednávce>"
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/getOrders": {
+      "get": {
+        "summary": "Vrátí data o objednávkách uživatele.",
+        "description": "Vrátí data o objednávkách uživatele. Přijímá JWT.",
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Informace o objednávkách.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pStreet": {
+                      "type": "string",
+                      "example": "Zahradní 8"
+                    },
+                    "pCity": {
+                      "type": "string",
+                      "example": "Liberec"
+                    },
+                    "pPSC": {
+                      "type": "string",
+                      "example": "46001"
+                    },
+                    "fStreet": {
+                      "type": "string",
+                      "example": "Zahradní 9"
+                    },
+                    "fCity": {
+                      "type": "string",
+                      "example": "Praha"
+                    },
+                    "fPSC": {
+                      "type": "string",
+                      "example": "10000"
+                    },
+                    "phone": {
+                      "type": "string",
+                      "example": "+420 123456789"
+                    },
+                    "company": {
+                      "type": "string",
+                      "example": "Novák a Syn"
+                    },
+                    "ic": {
+                      "type": "string",
+                      "example": "0987654321"
+                    },
+                    "dic": {
+                      "type": "string",
+                      "example": "0987654321"
+                    },
+                    "payMethod": {
+                      "type": "string",
+                      "example": "dobírka"
+                    },
+                    "totalPrice": {
+                      "type": "string",
+                      "example": "684,52"
+                    },
+                    "gdpr": {
+                      "type": "string",
+                      "example": "True"
+                    },
+                    "isbns": {
+                      "type": "string",
+                      "example": "pole knížek podle ISBN13 a ceny"
+                    },
+                    "email": {
+                      "type": "string",
+                      "example": "johndoe@example.com"
+                    },
+                    "orderDate": {
+                      "type": "string",
+                      "example": "2024-10-31 12:17:23.005399"
+                    },
+                    "orderState": {
+                      "type": "string",
+                      "example": "VYŘIZOVANÁ"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Nepovolený přístup, chybý JWT nebo je špatný.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Špatný JWT."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/changePwd": {
+      "post": {
+        "summary": "Změní heslo uživatele.",
+        "description": "Nastaví heslo uživatele na předanou hodnotu.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "email": {
+                    "type": "string",
+                    "example": "johndoe@example.com"
+                  },
+                  "password": {
+                    "type": "string",
+                    "example": "newPassword123"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Data byla změněna.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "message": {
+                      "type": "string",
+                      "example": "Data byla změněna."
+                    },
+                    "success": {
+                      "type": "boolean",
+                      "example": true
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Data nemohla být změněna.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string",
+                      "example": "Data nebylo možné změnit."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
